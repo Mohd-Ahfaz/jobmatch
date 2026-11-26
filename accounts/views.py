@@ -140,7 +140,7 @@ def quiz_list(request):
     return render(request, "accounts/quiz_list.html", {
         "rows": rows,
         "no_quiz_count": no_quiz_count,
-    })
+     })
 
 
 @login_required
