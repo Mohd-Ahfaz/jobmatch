@@ -124,51 +124,51 @@ def profile(request):
     })
 
 
-@login_required
-def quiz_list(request):
-    # Only show quizzes for skills the user has selected in their profile
-    user_skill_ids = UserSkill.objects.filter(user=request.user).values_list("skill_id", flat=True)
-    mine = {us.skill_id: us for us in UserSkill.objects.filter(user=request.user)}
-    # Intersection: user's profile skills that also have quiz questions
-    skills = Skill.objects.filter(
-        id__in=user_skill_ids,
-        questions__isnull=False
-    ).distinct()
-    rows = [(skill, mine.get(skill.id)) for skill in skills]
-    # Count profile skills that have no quiz available yet
-    no_quiz_count = len(user_skill_ids) - skills.count()
-    return render(request, "accounts/quiz_list.html", {
-        "rows": rows,
-        "no_quiz_count": no_quiz_count,
-    })
+# @login_required
+# def quiz_list(request):
+#     # Only show quizzes for skills the user has selected in their profile
+#     user_skill_ids = UserSkill.objects.filter(user=request.user).values_list("skill_id", flat=True)
+#     mine = {us.skill_id: us for us in UserSkill.objects.filter(user=request.user)}
+#     # Intersection: user's profile skills that also have quiz questions
+#     skills = Skill.objects.filter(
+#         id__in=user_skill_ids,
+#         questions__isnull=False
+#     ).distinct()
+#     rows = [(skill, mine.get(skill.id)) for skill in skills]
+#     # Count profile skills that have no quiz available yet
+#     no_quiz_count = len(user_skill_ids) - skills.count()
+#     return render(request, "accounts/quiz_list.html", {
+#         "rows": rows,
+#         "no_quiz_count": no_quiz_count,
+#      })
 
 
-@login_required
-def quiz_take(request, skill_id):
-    skill = get_object_or_404(Skill, id=skill_id)
-    # Block access if this skill is not in the user's profile
-    if not UserSkill.objects.filter(user=request.user, skill=skill).exists():
-        messages.warning(
-            request,
-            f"Add '{skill.name}' to your profile skills first before taking this quiz."
-        )
-        return redirect("quiz_list")
-    questions = skill.questions.all()
-    if not questions:
-        return redirect("quiz_list")
+# @login_required
+# def quiz_take(request, skill_id):
+#     skill = get_object_or_404(Skill, id=skill_id)
+#     # Block access if this skill is not in the user's profile
+#     if not UserSkill.objects.filter(user=request.user, skill=skill).exists():
+#         messages.warning(
+#             request,
+#             f"Add '{skill.name}' to your profile skills first before taking this quiz."
+#         )
+#         return redirect("quiz_list")
+#     questions = skill.questions.all()
+#     if not questions:
+#         return redirect("quiz_list")
 
-    if request.method == "POST":
-        score = sum(1 for q in questions if request.POST.get(f"q{q.id}") == q.correct)
-        ratio = score / len(questions)
-        level = "advanced" if ratio >= 0.9 else "intermediate" if ratio >= 0.6 else "beginner"
-        UserSkill.objects.update_or_create(
-            user=request.user, skill=skill,
-            defaults={"level": level, "verified": ratio >= 0.6},
-        )
-        if ratio >= 0.6:
-            messages.success(request, f"You scored {score}/{len(questions)} in {skill.name}. Level: {level}. Skill verified.")
-        else:
-            messages.info(request, f"You scored {score}/{len(questions)} in {skill.name}. Level: {level}. Score at least 60% to get verified.")
-        return redirect("quiz_list")
+    # if request.method == "POST":
+    #     score = sum(1 for q in questions if request.POST.get(f"q{q.id}") == q.correct)
+    #     ratio = score / len(questions)
+    #     level = "advanced" if ratio >= 0.9 else "intermediate" if ratio >= 0.6 else "beginner"
+    #     UserSkill.objects.update_or_create(
+    #         user=request.user, skill=skill,
+    #         defaults={"level": level, "verified": ratio >= 0.6},
+    #     )
+    #     if ratio >= 0.6:
+    #         messages.success(request, f"You scored {score}/{len(questions)} in {skill.name}. Level: {level}. Skill verified.")
+    #     else:
+    #         messages.info(request, f"You scored {score}/{len(questions)} in {skill.name}. Level: {level}. Score at least 60% to get verified.")
+    #     return redirect("quiz_list")
 
-    return render(request, "accounts/quiz.html", {"skill": skill, "questions": questions})
+    # return render(request, "accounts/quiz.html", {"skill": skill, "questions": questions})

@@ -2,13 +2,13 @@ from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
 
-from accounts.models import Question, Skill
-from accounts.sample_data import JOBS, QUESTIONS, SKILLS, SUSPICIOUS_JOBS
+from accounts.models import Skill
+from accounts.sample_data import JOBS, SKILLS, SUSPICIOUS_JOBS
 from jobs.models import Job
 
 
 class Command(BaseCommand):
-    help = "Adds sample skills, quiz questions and jobs"
+    help = "Adds sample skills and jobs"
 
     def handle(self, *args, **options):
         # Create ALL skills first (including those without quiz questions)
@@ -22,26 +22,26 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Skills: {len(skills)} total in database."))
 
         # Create quiz questions for skills that have them
-        q_count = 0
-        for skill_name, questions in QUESTIONS.items():
-            if skill_name not in skills:
-                continue
-            for text, options_list, right in questions:
-                _, created = Question.objects.get_or_create(
-                    skill=skills[skill_name],
-                    text=text,
-                    defaults={
-                        "option_a": options_list[0],
-                        "option_b": options_list[1],
-                        "option_c": options_list[2],
-                        "option_d": options_list[3],
-                        "correct": "abcd"[right],
-                    },
-                )
-                if created:
-                    q_count += 1
+        # q_count = 0
+        # for skill_name, questions in QUESTIONS.items():
+        #     if skill_name not in skills:
+        #         continue
+        #     for text, options_list, right in questions:
+        #         _, created = Question.objects.get_or_create(
+        #             skill=skills[skill_name],
+        #             text=text,
+        #             defaults={
+        #                 "option_a": options_list[0],
+        #                 "option_b": options_list[1],
+        #                 "option_c": options_list[2],
+        #                 "option_d": options_list[3],
+        #                 "correct": "abcd"[right],
+        #             },
+        #         )
+        #         if created:
+        #             q_count += 1
 
-        self.stdout.write(self.style.SUCCESS(f"Quiz questions: {q_count} new questions created."))
+        # self.stdout.write(self.style.SUCCESS(f"Quiz questions: {q_count} new questions created."))
 
         # Create regular real jobs
         job_count = 0
