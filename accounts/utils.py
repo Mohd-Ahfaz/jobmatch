@@ -208,19 +208,20 @@ def read_resume(profile):
 
 
 def extract_name_from_text(lines):
-    """Extracts candidate name from the top lines of the resume text."""
-    for line in lines[:8]:
+    """Extracts candidate name from the resume text.
+    Originally limited to the first 8 lines; now scans the whole document (up to 30 lines)
+    to handle cases where the name appears later (e.g., after a header image)."""
+    for line in lines[:30]:  # scan more lines but still bounded for performance
         cleaned = line.strip()
         if not cleaned:
             continue
-        # Skip lines with email, URL, phone number, digits or delimiters
+        # Skip lines that are clearly not a name
         if "@" in cleaned or "http" in cleaned.lower() or "www." in cleaned.lower() or "github" in cleaned.lower() or "linkedin" in cleaned.lower():
             continue
         if any(char.isdigit() for char in cleaned):
             continue
         if ":" in cleaned or "|" in cleaned or "/" in cleaned or "\\" in cleaned:
             continue
-
         words = cleaned.split()
         if 1 <= len(words) <= 4:
             all_alpha = all(w.replace(".", "").replace("-", "").isalpha() for w in words)
@@ -243,34 +244,38 @@ def fill_from_resume(profile):
     lines = [line.strip() for line in text.splitlines() if line.strip()]
 
     # 1. Scan Name
+    # 1. Scan Name – always update if a name is extracted and differs
     extracted_name = extract_name_from_text(lines)
-    if extracted_name and not profile.full_name:
-        profile.full_name = extracted_name
+    if extracted_name:
+        if not profile.full_name or extracted_name != profile.full_name:
+            profile.full_name = extracted_name
 
-    # 2. Scan Education
-    if not profile.education:
-        for line in lines:
-            if re.search(EDUCATION_PATTERN, line, re.I):
-                profile.education = line[:200].strip()
-                break
+    # 2. Scan Education – update when a new education line is found and differs
+    for line in lines:
+        if re.search(EDUCATION_PATTERN, line, re.I):
+            new_edu = line[:200].strip()
+            if not profile.education or new_edu != profile.education:
+                profile.education = new_edu
+            break
 
-    # 3. Scan Experience
-    if not profile.experience:
-        for i, line in enumerate(lines):
-            line_clean = line.lower().strip(" :-\t")
-            if any(h == line_clean or line_clean.startswith(h) for h in EXPERIENCE_HEADINGS):
-                exp_lines = []
-                for exp_line in lines[i + 1:]:
-                    exp_clean = exp_line.lower().strip(" :-\t")
-                    if any(s == exp_clean or exp_clean.startswith(s) for s in STOP_HEADINGS):
-                        break
-                    if exp_line.strip():
-                        exp_lines.append(exp_line.strip())
-                    if len(exp_lines) >= 8:
-                        break
-                if exp_lines:
-                    profile.experience = "\n".join(exp_lines)
-                break
+    # 3. Scan Experience – replace existing experience if a new block is detected
+    for i, line in enumerate(lines):
+        line_clean = line.lower().strip(" :-\t")
+        if any(h == line_clean or line_clean.startswith(h) for h in EXPERIENCE_HEADINGS):
+            exp_lines = []
+            for exp_line in lines[i + 1:]:
+                exp_clean = exp_line.lower().strip(" :-\t")
+                if any(s == exp_clean or exp_clean.startswith(s) for s in STOP_HEADINGS):
+                    break
+                if exp_line.strip():
+                    exp_lines.append(exp_line.strip())
+                if len(exp_lines) >= 8:
+                    break
+            if exp_lines:
+                new_exp = "\n".join(exp_lines)
+                if not profile.experience or new_exp != profile.experience:
+                    profile.experience = new_exp
+            break
 
     # 4. Scan Skills
     found = [s for s in Skill.objects.all() if re.search(r"\b" + re.escape(s.name) + r"\b", text, re.I)]
