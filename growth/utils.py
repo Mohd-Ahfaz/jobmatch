@@ -86,7 +86,7 @@ COURSES = {
 
 REJECTION_TIPS = [
     (["experience", "years", "senior"], "Add projects, internships or open source work to show practical experience."),
-    (["skills", "qualification", "technical", "requirements"], "Match your resume to the job's required skills and take the skill quizzes to get verified."),
+    (["skills", "qualification", "technical", "requirements"], "Match your resume to the job's required skills "),
     (["other candidate", "better fit", "moved forward", "another candidate"], "Apply earlier and follow up within a week to stay on the recruiter's radar."),
     (["interview", "communication", "answers"], "Practice answers in Interview Prep and keep each one specific, with a result."),
     (["salary", "budget", "compensation"], "Check your expected salary against similar jobs in the feed."),
