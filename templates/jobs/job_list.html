@@ -7,9 +7,6 @@
     <small class="text-muted">Real verified job openings matched to your skills</small>
   </div>
   <div class="d-flex flex-wrap gap-2 mt-2 mt-md-0">
-    <a class="btn btn-sm btn-violet" href="{% url 'suggest_real_jobs' %}">
-      <i class="bi bi-magic me-1"></i> Suggest Real Jobs for My Skills
-    </a>
     <a class="btn btn-sm {% if not request.GET.min_match and not request.GET.status %}btn-violet{% else %}btn-outline-violet{% endif %}" href="{% url 'job_list' %}">
       All Jobs
     </a>
