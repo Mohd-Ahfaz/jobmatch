@@ -65,9 +65,9 @@
         <option value="30" {% if request.GET.posted == "30" %}selected{% endif %}>Last 30 days</option>
       </select>
     </div>
-    <div class="col-md-4 text-md-end d-flex gap-2 justify-content-md-end">
+    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
       <a class="btn btn-outline-violet" href="{% url 'job_list' %}">Clear</a>
-      <button class="btn btn-violet">Filter jobs</button>
+      <button class="btn btn-violet" type="submit">Filter jobs</button>
     </div>
   </div>
 </form>
