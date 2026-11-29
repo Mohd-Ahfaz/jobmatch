@@ -23,12 +23,16 @@ def job_list(request):
     jobs = Job.objects.all()
     get = request.GET
 
-    if get.get("role"):
-        jobs = jobs.filter(title__icontains=get["role"].strip())
-    if get.get("location"):
-        jobs = jobs.filter(location__icontains=get["location"].strip())
-    if get.get("salary", "").isdigit():
-        jobs = jobs.filter(max_salary__gte=int(get["salary"]))
+    # Role / Keyword filter removed
+    # if get.get("role"):
+    #     jobs = jobs.filter(title__icontains=get["role"].strip())
+    # Location filter removed
+    # if get.get("location"):
+    #     jobs = jobs.filter(location__icontains=get["location"].strip())
+    # Salary filter removed
+    # if get.get("salary", "").isdigit():
+    #     jobs = jobs.filter(max_salary__gte=int(get["salary"]))
+    
     if get.get("level"):
         jobs = jobs.filter(level=get["level"])
     if get.get("work") == "remote":
