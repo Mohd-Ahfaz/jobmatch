@@ -121,6 +121,80 @@ h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 #id_skills label { font-weight: 400; }
 .form-text { color: var(--muted); }
 
+/* custom file picker */
+.custom-file-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--violet-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.custom-file-box:hover {
+  border-color: #6d28d9;
+}
+.custom-file-btn {
+  flex-shrink: 0;
+  background: #6d28d9;
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.custom-file-btn:hover {
+  background: #5b21b6;
+  color: #fff;
+}
+.custom-file-label {
+  flex: 1;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* native fallback file input in case any form uses standard file input */
+input[type="file"]::file-selector-button,
+.form-control[type="file"]::file-selector-button {
+  background: #6d28d9 !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 0.45rem 1rem !important;
+  margin-right: 0.75rem !important;
+  border-radius: 6px 0 0 6px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease !important;
+}
+input[type="file"]::-webkit-file-upload-button,
+.form-control[type="file"]::-webkit-file-upload-button {
+  background: #6d28d9 !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 0.45rem 1rem !important;
+  margin-right: 0.75rem !important;
+  border-radius: 6px 0 0 6px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease !important;
+}
+input[type="file"]:hover::file-selector-button,
+.form-control[type="file"]:hover::file-selector-button,
+input[type="file"]:hover::-webkit-file-upload-button,
+.form-control[type="file"]:hover::-webkit-file-upload-button {
+  background: #5b21b6 !important;
+}
+
 /* messages */
 .alert { border-radius: 8px; border: 1px solid var(--violet-line); background: var(--violet-soft); color: var(--violet-dark); }
 .alert-error, .alert-warning { background: var(--pink-soft); border-color: var(--pink); color: var(--pink-dark); }

@@ -74,7 +74,8 @@ class ResumeUploadForm(forms.Form):
         label="Select your PDF Resume",
         widget=forms.FileInput(attrs={
             "accept": ".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tiff,.tif,image/*,application/pdf",
-            "class": "form-control form-control-lg",
+            "style": "display: none;",
+            "id": "id_resume_file",
         }),
     )
 

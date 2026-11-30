@@ -1,6 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Step 1: Upload Resume{% endblock %}
 {% block content %}
+<style>
+  .custom-file-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e9e3fb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .custom-file-box:hover {
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+  }
+  .custom-file-btn {
+    flex-shrink: 0;
+    background-color: #6d28d9 !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 0.55rem 1.25rem !important;
+    font-weight: 500 !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+  }
+  .custom-file-btn:hover {
+    background-color: #5b21b6 !important;
+    color: #ffffff !important;
+  }
+  .custom-file-label {
+    flex: 1;
+    padding: 0.55rem 1rem;
+    font-size: 0.95rem;
+    color: #7a7490;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
 <div class="row justify-content-center py-3">
   <div class="col-lg-7">
     <!-- Step Indicator -->
@@ -29,7 +73,18 @@
         {% csrf_token %}
         <div class="mb-4">
           <label class="form-label fw-bold mb-2">Select Resume (PDF format)</label>
+
+          {# Custom violet file picker #}
+          <label for="id_resume_file" class="custom-file-box w-100">
+            <span class="custom-file-btn">
+              <i class="bi bi-folder2-open me-2"></i> Choose File
+            </span>
+            <span class="custom-file-label" id="file-name-display">No file chosen</span>
+          </label>
+
+          {# Real hidden input that the form actually submits #}
           {{ form.resume_file }}
+
           {% if form.resume_file.help_text %}
             <div class="form-text mt-1 text-muted">{{ form.resume_file.help_text }}</div>
           {% endif %}
@@ -37,6 +92,14 @@
             <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
           {% endfor %}
         </div>
+
+        <script>
+          document.getElementById('id_resume_file').addEventListener('change', function () {
+            var label = document.getElementById('file-name-display');
+            label.textContent = this.files.length ? this.files[0].name : 'No file chosen';
+            label.style.color = this.files.length ? '#2b2540' : '';
+          });
+        </script>
 
         <button type="submit" class="btn btn-violet btn-lg w-100 py-2">
           <i class="bi bi-file-earmark-arrow-up-fill me-2"></i> Scan &amp; Continue to Step 2 &rarr;
